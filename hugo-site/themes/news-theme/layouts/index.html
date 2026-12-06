@@ -1,35 +1,57 @@
-{{ define "title" }}{{ .Site.Title }} - Latest News Summaries{{ end }}
+{{ define "title" }}{{ .Site.Title }} - Archived Experiment{{ end }}
 
 {{ define "main" }}
+{{ $pages := where .Site.RegularPages "Section" "summaries" }}
 <div class="home">
-    <h1>Latest News Summaries</h1>
+    <h1>This project has ended</h1>
 
-    {{ $pages := where .Site.RegularPages "Section" "summaries" }}
-    {{ range first 10 $pages }}
-    <article class="summary-card">
-        <h2><a href="{{ .Permalink }}">{{ .Title }}</a></h2>
-        <div class="summary-meta">
-            <span>📅 {{ .Date.Format "January 2, 2006" }}</span>
-            <span>🏷️ {{ .Params.topicName }}</span>
-            <span>📰 {{ .Params.articleCount }} articles</span>
-        </div>
-        <div class="summary-excerpt">
-            {{ partial "overall-highlights.html" . }}
-        </div>
-        <a href="{{ .Permalink }}" class="read-more-btn">Read Full Summary →</a>
-    </article>
-    {{ else }}
-    <p class="empty-state">
-        No summaries available yet. The first summaries will appear after the worker runs.
+    <p class="section-intro">
+        News Summarizer was a personal experiment that ran from October 2025 to October 2026.
+        It is no longer updated. The {{ len $pages }} summaries it produced are kept here as an archive.
     </p>
-    {{ end }}
 
-    {{ if gt (len $pages) 10 }}
     <div class="cta-wrapper">
-        <a href="{{ " /archive/" | absURL }}" class="cta-button cta-button--primary">
-            View All Summaries
+        <a href="{{ "/archive/" | absURL }}" class="cta-button cta-button--primary">
+            Browse All Summaries
         </a>
     </div>
-    {{ end }}
+
+    <h2>What it was</h2>
+    <p class="content-intro">
+        Each day, an automated job collected news headlines about a geopolitical topic from two sides:
+        news published in or about the region, and news from United States outlets.
+        A small AI model then wrote a short summary of each side, plus overall highlights.
+        The aim was to see how local reporting differed from the story told in US media.
+    </p>
+
+    <h2>How to read the summaries</h2>
+    <p class="content-intro">
+        Treat them as a rough record, not as reporting.
+        The summaries were written by an AI model from headlines alone, not from full articles, and nobody reviewed them.
+        The two sides were sorted by news feed, so an outlet may appear under a side it does not belong to.
+        Some days are missing, mostly after April 2026.
+        Each summary lists the articles it was based on.
+    </p>
+
+    <h2>Topics</h2>
+    <div class="topics-grid">
+        {{ $topics := slice }}
+        {{ range $pages }}
+            {{ $topics = $topics | append .Params.topic }}
+        {{ end }}
+        {{ range uniq $topics }}
+            {{ $topicId := . }}
+            {{ $topicPages := where $pages "Params.topic" $topicId }}
+            {{ $firstPage := index $topicPages 0 }}
+            <div class="topic-card">
+                <a href="{{ printf "/summaries/%s/" $topicId | absURL }}">
+                    <h3>{{ $firstPage.Params.topicName }}</h3>
+                    <p class="topic-count">
+                        {{ len $topicPages }} summaries
+                    </p>
+                </a>
+            </div>
+        {{ end }}
+    </div>
 </div>
 {{ end }}
